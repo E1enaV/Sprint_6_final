@@ -1,42 +1,41 @@
 package tests;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import pom.MainPage;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FAQTest extends BaseTest {
 
-    @BeforeEach
-    void setUpTest() {
-        driver.get(MainPage.URL);
-    }
+    @ParameterizedTest(name = "FAQ вопрос #{0}: {1}")
+    @MethodSource("getFaqTestData")
+    void checkAllFaqQuestions(int index, String expectedQuestion) {
 
-    @Test
-    void checkingAllQuestionsTexts() {
+        driver.get(MainPage.URL);
         MainPage page = new MainPage(driver);
 
-        // Проверяем все 8 вопросов по индексам массива QUESTIONS
-        assertEquals("Сколько это стоит? И как оплатить?",
-                page.getQuestionText(0), "Текст первого вопроса не соответствует ожидаемому");
-        assertEquals("Хочу сразу несколько самокатов! Так можно?",
-                page.getQuestionText(1), "Текст второго вопроса не соответствует ожидаемому");
-        assertEquals("Как рассчитывается время аренды?",
-                page.getQuestionText(2), "Текст третьего вопроса не соответствует ожидаемому");
-        assertEquals("Можно ли заказать самокат прямо на сегодня?",
-                page.getQuestionText(3), "Текст четвертого вопроса не соответствует ожидаемому");
-        assertEquals("Можно ли продлить заказ или вернуть самокат раньше?",
-                page.getQuestionText(4), "Текст пятого вопроса не соответствует ожидаемому");
-        assertEquals("Вы привозите зарядку вместе с самокатом?",
-                page.getQuestionText(5), "Текст шестого вопроса не соответствует ожидаемому");
-        assertEquals("Можно ли отменить заказ?",
-                page.getQuestionText(6), "Текст седьмого вопроса не соответствует ожидаемому");
-        // в реализации опечатка в слове "живу" - тест ожидаемо упадет в 2 браузерах, если исправить на "жизу" - тесты пройдут
-        assertEquals("Я живу за МКАДом, привезёте?",
-                page.getQuestionText(7), "Текст восьмого вопроса не соответствует ожидаемому");
+        String actualQuestion = page.getQuestionText(index);
+        assertEquals(expectedQuestion, actualQuestion.trim(),
+                String.format("Вопрос FAQ #%d не соответствует ожидаемому тексту", index));
+    }
+
+    private static Stream<Arguments> getFaqTestData() {
+        return Stream.of(
+                Arguments.of(0, "Сколько это стоит? И как оплатить?"),
+                Arguments.of(1, "Хочу сразу несколько самокатов! Так можно?"),
+                Arguments.of(2, "Как рассчитывается время аренды?"),
+                Arguments.of(3, "Можно ли заказать самокат прямо на сегодня?"),
+                Arguments.of(4, "Можно ли продлить заказ или вернуть самокат раньше?"),
+                Arguments.of(5, "Вы привозите зарядку вместе с самокатом?"),
+                Arguments.of(6, "Можно ли отменить заказ?"),
+                Arguments.of(7, "Я живу за МКАДом, привезёте?")
+        );
     }
 }
+
 
 
 
